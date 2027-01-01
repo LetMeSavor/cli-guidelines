@@ -15,7 +15,7 @@
 | 是否接受 `-name`、`/x`、`/?` 写法 | ARG-5、ARG-6 |
 | 选项能否写在普通参数后面 | ARG-12 |
 | `--` 之后是否一律当普通参数 | ARG-13 |
-| 带值选项重复出现、值不同时，是否报错（多数库默认“后一个生效”） | ARG-16 |
+| 带值选项重复出现时，值不同是否报错、值相同是否接受（各库默认不同，见附录 B） | ARG-16 |
 | 是否支持“可有可无的值”（应当不用） | ARG-10 |
 | 版本选项的短写是不是 `-V`，而不是 `-v` | OPT-2 |
 | 用法错误的退出码是不是 2 | ERR-1 |
@@ -74,9 +74,13 @@
 - 判断控制台：`process.stdout.isTTY`、`process.stderr.isTTY`。
 
 ## B.8 C# 和 .NET（`System.CommandLine`）
-- **STK-31 必须** 去掉默认帮助选项里的 `/?`、`/h` 等斜杠写法和 `-?`，只保留 `-h` 和 `--help`。（ARG-6）
-- **STK-32 必须** 关闭默认开启的 `@文件` 展开（响应文件），以免以 `@` 开头的普通参数被当作文件读取。（PRI-1）
-- **STK-33 必须** 给版本选项加上 `-V`；核对用法错误的退出码，改为 2。（OPT-2、ERR-1）
-- **STK-34 必须** Windows 上把 `Console.OutputEncoding` 设为 UTF-8（PLT-6）；用 `Console.CancelKeyPress` 处理 Ctrl+C（PLT-15）。
+以下说明按 `System.CommandLine` 3.0.1 实测（2027-01-01）；库的默认行为可能随版本变化，工具规范必须写明所用的版本。
+- **STK-31 必须** 替换默认帮助选项：`RootCommand` 默认带的 `HelpOption` 别名是 `-h`、`/h`、`-?`、`/?`，只保留 `-h` 和 `--help`（例如先 `Options.Clear()`，再添加 `new HelpOption("--help", "-h")`）。（ARG-6）
+- **STK-32 必须** 关闭默认开启的 `@文件` 展开：`ResponseFileTokenReplacer` 默认为非 `null`，每次解析都要传入 `ResponseFileTokenReplacer = null` 的 `ParserConfiguration`，以免以 `@` 开头的普通参数被当作文件读取。`EnablePosixBundling` 默认为 `true`，符合 ARG-8。（PRI-1）
+- **STK-33 必须** 给版本选项加上 `-V`（例如 `new VersionOption("--version", "-V")`）；核对用法错误的退出码，改为 2。版本选项默认只认 `--version`，且库会把 `-V` 与其他参数组合当作解析错误，直接调用库的版本动作不能满足 HLP-1。（OPT-2、ERR-1、HLP-1）
+- **STK-34 必须** Windows 上把 `Console.OutputEncoding` 设为 UTF-8（PLT-6），并在退出前恢复原来的编码和代码页；用 `Console.CancelKeyPress` 处理 Ctrl+C，清理后以 130 结束（PLT-15、INT-7）。
 - **STK-35 应当** 开启编译器的代码分析，并把警告当作错误。
+- **STK-36 必须** 带值选项用 `Option<string[]>` 接收后再校验（或用其他方式自己判断）：单值 `Option<string>` 遇到同名选项重复出现时，即使值相同也报错，不符合 ARG-16；应当相同值等于出现一次，值不同报用法错误。（ARG-16）
+- **STK-37 必须** 不要只靠库的解析错误和默认动作判断合法性：未知选项、长选项缩写、单横线单词可能被当成普通参数或留在 `UnmatchedTokens`；以带值短选项开头的单词（如 `-algorithm`）可能被当成该选项的值；`--help=1` 这类不接受值的开关带值也可能不报错。必须检查解析结果（位置参数、`UnmatchedTokens` 和原始参数），按 HLP-7 输出两行用法错误，并自行保证 HLP-1 的帮助、手册、版本优先顺序。（ARG-5、ARG-6、ARG-11、HLP-1、HLP-7）
+- **STK-38 应当** 自己输出统一语言的用法错误和帮助，不直接依赖库的本地化错误消息；库的错误消息虽然会随 `CurrentUICulture` 使用 zh-Hans 资源，但格式不一定是 HLP-7 要求的两行。
 - 判断控制台：`Console.IsOutputRedirected`、`Console.IsErrorRedirected` 为假时是控制台。
