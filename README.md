@@ -12,6 +12,7 @@
 | `docs/decisions.md` | 制定本规范时的决定记录 |
 | `templates/tool-spec.md` | 具体工具的规范模板 |
 | `skills/spec-first-cli/SKILL.md` | 给 AI 助手用的技能：按本规范编写命令行程序的流程 |
+| `docs/skill-usage.md` | `spec-first-cli` 技能的使用记录和待回顾的修订候选 |
 | `CHANGELOG.md` | 变更记录 |
 | `LICENSE` | 许可证全文（CC BY 4.0） |
 

@@ -2,6 +2,11 @@
 
 本文件的格式参照 Keep a Changelog，版本号遵循语义化版本（见 VER 章）。
 
+## [未发布]
+
+### 新增
+- `docs/skill-usage.md`：记录 `spec-first-cli` 技能首单（compare-filehash）的使用效果和待回顾的修订候选。
+
 ## [1.0.0] - 2026-12-30
 
 ### 新增
